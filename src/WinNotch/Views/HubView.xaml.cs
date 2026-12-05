@@ -43,11 +43,13 @@ public partial class HubView : UserControl
     private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
-    private static readonly TimeSpan PageSlideDuration = TimeSpan.FromMilliseconds(180);
+    private static readonly TimeSpan PageSlideDuration = TimeSpan.FromMilliseconds(160);
     private static readonly IEasingFunction PageSlideEase = new QuinticEase { EasingMode = EasingMode.EaseOut };
     private static readonly IEasingFunction PageFadeEase = new CubicEase { EasingMode = EasingMode.EaseOut };
-    private const double PageSlideOffset = 24;
-    private const double PageScaleFrom = 0.985;
+    // A deliberately thin shift: enough to show direction, small enough that the
+    // page never appears to leave the fixed hub frame.
+    private const double PageSlideOffset = 6;
+    private const double PageScaleFrom = 0.99;
 
     // The page currently sliding out. Kept alive until its exit animation ends
     // so a fast wheel/click burst cross-fades instead of hard-cutting.
@@ -56,6 +58,7 @@ public partial class HubView : UserControl
     private double _lastProgress;
     private bool _isSeeking;
     private bool _syncingVolume;
+    private bool _volumeDragging;
     private bool _syncingBrightness;
     private bool _brightnessDragging;
     private TodoItem? _editingTodo;
@@ -97,6 +100,18 @@ public partial class HubView : UserControl
         BrightnessSlider.AddHandler(
             Thumb.DragCompletedEvent,
             new DragCompletedEventHandler(OnBrightnessDragCompleted));
+
+        // Volume drag bookkeeping: WASAPI notifications can land a frame or two
+        // behind the pointer, so the held thumb stays authoritative until release.
+        foreach (var slider in new[] { VolumeSlider, SoundVolumeSlider })
+        {
+            slider.AddHandler(
+                Thumb.DragStartedEvent,
+                new DragStartedEventHandler(OnVolumeDragStarted));
+            slider.AddHandler(
+                Thumb.DragCompletedEvent,
+                new DragCompletedEventHandler(OnVolumeDragCompleted));
+        }
 
         Loaded += (_, _) => _clockTimer.Start();
         Unloaded += (_, _) => _clockTimer.Stop();
@@ -300,6 +315,11 @@ public partial class HubView : UserControl
 
     private void SyncVolume(float volume, bool muted)
     {
+        // While a volume thumb is held the pointer owns the slider and label.
+        // CoreAudio echoes from the previous frame would otherwise tug the thumb
+        // backwards during a fast drag; the release handler re-syncs it.
+        if (_volumeDragging) return;
+
         _syncingVolume = true;
         VolumeSlider.Value = volume * 100.0;
         SoundVolumeSlider.Value = volume * 100.0;
@@ -311,6 +331,18 @@ public partial class HubView : UserControl
 
         MuteIcon.Text = muted ? "🔇" : "🔊";
         SoundVolumeIcon.Text = muted ? "🔇" : "🔊";
+    }
+
+    private void OnVolumeDragStarted(object sender, DragStartedEventArgs e)
+    {
+        _volumeDragging = true;
+    }
+
+    private void OnVolumeDragCompleted(object sender, DragCompletedEventArgs e)
+    {
+        _volumeDragging = false;
+        if (_volume != null)
+            SyncVolume(_volume.Volume, _volume.IsMuted);
     }
 
     private void OnVolumeSliderChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

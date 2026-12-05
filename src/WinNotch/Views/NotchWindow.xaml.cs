@@ -475,7 +475,7 @@ public partial class NotchWindow : Window
             SetHudPresentation(true);
             LiveActivity.Visibility = Visibility.Collapsed;
             _widthSpring.Response = 0.28;
-            _widthSpring.DampingFraction = 0.90;
+            _widthSpring.DampingFraction = 0.93;
             _widthSpring.AnimateTo(NotchConstants.HudWidth, _currentWidth);
         });
         HudOverlay.HudDismissed += () => Dispatcher.Invoke(() =>
@@ -501,7 +501,7 @@ public partial class NotchWindow : Window
             {
                 SideTimeSmall.Visibility = Visibility.Collapsed;
                 _heightSpring.Response = 0.28;
-                _heightSpring.DampingFraction = 0.90;
+                _heightSpring.DampingFraction = 0.93;
                 _heightSpring.AnimateTo(NotchConstants.HudWidth, _currentHeight);
             }
         });
@@ -963,7 +963,7 @@ public partial class NotchWindow : Window
 
             double targetH = GetTopSettingsHeight();
             _heightSpring.Response = 0.42;
-            _heightSpring.DampingFraction = 0.80;
+            _heightSpring.DampingFraction = 0.93;
             _heightSpring.AnimateTo(targetH, _currentHeight);
         }
         else
@@ -974,7 +974,7 @@ public partial class NotchWindow : Window
 
             double targetW = NotchConstants.SideOpenWidth + 280 + NotchConstants.OpenTopRadius;
             _widthSpring.Response = 0.42;
-            _widthSpring.DampingFraction = 0.80;
+            _widthSpring.DampingFraction = 0.93;
             _widthSpring.AnimateTo(targetW, _currentWidth);
         }
     }
@@ -990,7 +990,7 @@ public partial class NotchWindow : Window
 
             double targetH = GetTopOpenHeight();
             _heightSpring.Response = 0.42;
-            _heightSpring.DampingFraction = 0.80;
+            _heightSpring.DampingFraction = 0.93;
             _heightSpring.AnimateTo(targetH, _currentHeight);
         }
         else
@@ -999,7 +999,7 @@ public partial class NotchWindow : Window
             VerticalSettingsPanel.Visibility = Visibility.Collapsed;
 
             _widthSpring.Response = 0.42;
-            _widthSpring.DampingFraction = 0.80;
+            _widthSpring.DampingFraction = 0.93;
             _widthSpring.AnimateTo(NotchConstants.SideOpenWidth, _currentWidth);
         }
     }
@@ -1377,11 +1377,11 @@ public partial class NotchWindow : Window
             UserStateChanged?.Invoke(NotchState.Open);
 
         // Snappy spring (~200 ms settle) so the island answers the click
-        // immediately without the long, floaty tail of the previous tuning.
+        // immediately. Damping stays near-critical: a hair of life, no bounce.
         _widthSpring.Response = 0.30;
-        _widthSpring.DampingFraction = 0.88;
+        _widthSpring.DampingFraction = 0.93;
         _heightSpring.Response = 0.30;
-        _heightSpring.DampingFraction = 0.88;
+        _heightSpring.DampingFraction = 0.93;
 
         if (_dock == NotchDock.Top)
         {
@@ -1830,9 +1830,9 @@ public partial class NotchWindow : Window
 
         // Animate back to closed dimensions
         _widthSpring.Response = 0.40;
-        _widthSpring.DampingFraction = 0.82;
+        _widthSpring.DampingFraction = 0.93;
         _heightSpring.Response = 0.40;
-        _heightSpring.DampingFraction = 0.82;
+        _heightSpring.DampingFraction = 0.93;
 
         if (_dock == NotchDock.Top)
         {
