@@ -44,16 +44,16 @@ public partial class HubView : UserControl
     private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
-    // Incoming page settles over 400 ms; the outgoing page gets a little more
-    // room (440 ms) so leaving reads as a long dissolve-and-drift with a clear
-    // follow-through. Both sit inside the calm 380-450 ms window.
-    private static readonly TimeSpan PageEnterDuration = TimeSpan.FromMilliseconds(400);
-    private static readonly TimeSpan PageExitDuration = TimeSpan.FromMilliseconds(440);
+    // Incoming page settles over 420 ms; the outgoing page gets a little more
+    // room (490 ms) so it glides well past the frame edge while fading. The
+    // longer travel (40 px) reads as a clear slide-through, not a local nudge.
+    private static readonly TimeSpan PageEnterDuration = TimeSpan.FromMilliseconds(420);
+    private static readonly TimeSpan PageExitDuration = TimeSpan.FromMilliseconds(490);
     private static readonly IEasingFunction PageSlideEase = new QuinticEase { EasingMode = EasingMode.EaseOut };
     private static readonly IEasingFunction PageFadeEase = new CubicEase { EasingMode = EasingMode.EaseOut };
-    // A deliberately thin shift: enough to show direction, small enough that the
-    // page never appears to leave the fixed hub frame.
-    private const double PageSlideOffset = 22;
+    // Long enough to visibly cross the frame edge, still clipped by the page
+    // row's ClipToBounds so the motion leaves a clean edge.
+    private const double PageSlideOffset = 40;
     private const double PageScaleFrom = 0.99;
 
     // Pages still fading out, keyed by the transition version that owns their

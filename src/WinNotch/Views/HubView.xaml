@@ -271,7 +271,7 @@
             </Button>
         </Grid>
 
-        <!-- ═══ Pages ═══ (clip sideways slide to the 440x215 frame) ═══ -->
+        <!-- ═══ Pages ═══ (ClipToBounds cuts the long sideways slide at both frame edges) ═══ -->
         <Grid Grid.Row="1" ClipToBounds="True" Margin="0,3,0,2" Background="Transparent">
 
             <!-- ─── Universal media player ─── -->
