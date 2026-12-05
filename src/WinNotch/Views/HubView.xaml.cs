@@ -43,12 +43,16 @@ public partial class HubView : UserControl
     private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
-    private static readonly TimeSpan PageSlideDuration = TimeSpan.FromMilliseconds(160);
+    // Incoming page settles over 200 ms; the outgoing page clears a touch
+    // sooner (160 ms) so the cross-fade reads as "dissolve while drifting"
+    // instead of two half-transparent pages stacking.
+    private static readonly TimeSpan PageEnterDuration = TimeSpan.FromMilliseconds(200);
+    private static readonly TimeSpan PageExitDuration = TimeSpan.FromMilliseconds(160);
     private static readonly IEasingFunction PageSlideEase = new QuinticEase { EasingMode = EasingMode.EaseOut };
     private static readonly IEasingFunction PageFadeEase = new CubicEase { EasingMode = EasingMode.EaseOut };
     // A deliberately thin shift: enough to show direction, small enough that the
     // page never appears to leave the fixed hub frame.
-    private const double PageSlideOffset = 6;
+    private const double PageSlideOffset = 8;
     private const double PageScaleFrom = 0.99;
 
     // The page currently sliding out. Kept alive until its exit animation ends
@@ -916,7 +920,7 @@ public partial class HubView : UserControl
         scale.ScaleX = startScale;
         scale.ScaleY = startScale;
 
-        var fadeAnim = new DoubleAnimation(startOpacity, 1, PageSlideDuration)
+        var fadeAnim = new DoubleAnimation(startOpacity, 1, PageEnterDuration)
         {
             EasingFunction = PageFadeEase,
             FillBehavior = FillBehavior.HoldEnd
@@ -928,7 +932,7 @@ public partial class HubView : UserControl
             page.Opacity = 1;
         };
 
-        var slideAnim = new DoubleAnimation(startX, 0, PageSlideDuration)
+        var slideAnim = new DoubleAnimation(startX, 0, PageEnterDuration)
         {
             EasingFunction = PageSlideEase,
             FillBehavior = FillBehavior.HoldEnd
@@ -940,7 +944,7 @@ public partial class HubView : UserControl
             slide.X = 0;
         };
 
-        var scaleAnim = new DoubleAnimation(startScale, 1, PageSlideDuration)
+        var scaleAnim = new DoubleAnimation(startScale, 1, PageEnterDuration)
         {
             EasingFunction = PageSlideEase,
             FillBehavior = FillBehavior.HoldEnd
@@ -984,19 +988,19 @@ public partial class HubView : UserControl
         scale.ScaleX = startScale;
         scale.ScaleY = startScale;
 
-        var fadeAnim = new DoubleAnimation(startOpacity, 0, PageSlideDuration)
+        var fadeAnim = new DoubleAnimation(startOpacity, 0, PageExitDuration)
         {
             EasingFunction = PageFadeEase,
             FillBehavior = FillBehavior.HoldEnd
         };
 
-        var slideAnim = new DoubleAnimation(startX, endX, PageSlideDuration)
+        var slideAnim = new DoubleAnimation(startX, endX, PageExitDuration)
         {
             EasingFunction = PageSlideEase,
             FillBehavior = FillBehavior.HoldEnd
         };
 
-        var scaleAnim = new DoubleAnimation(startScale, endScale, PageSlideDuration)
+        var scaleAnim = new DoubleAnimation(startScale, endScale, PageExitDuration)
         {
             EasingFunction = PageSlideEase,
             FillBehavior = FillBehavior.HoldEnd

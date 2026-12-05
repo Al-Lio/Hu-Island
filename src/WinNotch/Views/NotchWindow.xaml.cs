@@ -474,8 +474,8 @@ public partial class NotchWindow : Window
 
             SetHudPresentation(true);
             LiveActivity.Visibility = Visibility.Collapsed;
-            _widthSpring.Response = 0.28;
-            _widthSpring.DampingFraction = 0.93;
+            _widthSpring.Response = 0.32;
+            _widthSpring.DampingFraction = 0.95;
             _widthSpring.AnimateTo(NotchConstants.HudWidth, _currentWidth);
         });
         HudOverlay.HudDismissed += () => Dispatcher.Invoke(() =>
@@ -488,8 +488,8 @@ public partial class NotchWindow : Window
                 double width = _vm.NotchState == NotchState.Peeking
                     ? NotchConstants.PeekWidth
                     : NotchConstants.ClosedWidth;
-                _widthSpring.Response = 0.30;
-                _widthSpring.DampingFraction = 0.96;
+                _widthSpring.Response = 0.34;
+                _widthSpring.DampingFraction = 0.98;
                 _widthSpring.AnimateTo(width, _currentWidth);
             }
         });
@@ -500,8 +500,8 @@ public partial class NotchWindow : Window
             if (_vm.NotchState != NotchState.Open)
             {
                 SideTimeSmall.Visibility = Visibility.Collapsed;
-                _heightSpring.Response = 0.28;
-                _heightSpring.DampingFraction = 0.93;
+                _heightSpring.Response = 0.32;
+                _heightSpring.DampingFraction = 0.95;
                 _heightSpring.AnimateTo(NotchConstants.HudWidth, _currentHeight);
             }
         });
@@ -510,8 +510,8 @@ public partial class NotchWindow : Window
             SideTimeSmall.Visibility = Visibility.Visible;
             if (_vm.NotchState != NotchState.Open)
             {
-                _heightSpring.Response = 0.30;
-                _heightSpring.DampingFraction = 0.96;
+                _heightSpring.Response = 0.34;
+                _heightSpring.DampingFraction = 0.98;
                 _heightSpring.AnimateTo(NotchConstants.ClosedWidth, _currentHeight);
             }
         });
@@ -962,8 +962,8 @@ public partial class NotchWindow : Window
             InlineSettings.Visibility = Visibility.Visible;
 
             double targetH = GetTopSettingsHeight();
-            _heightSpring.Response = 0.42;
-            _heightSpring.DampingFraction = 0.93;
+            _heightSpring.Response = 0.36;
+            _heightSpring.DampingFraction = 0.96;
             _heightSpring.AnimateTo(targetH, _currentHeight);
         }
         else
@@ -973,8 +973,8 @@ public partial class NotchWindow : Window
             VerticalSettingsPanel.Visibility = Visibility.Visible;
 
             double targetW = NotchConstants.SideOpenWidth + 280 + NotchConstants.OpenTopRadius;
-            _widthSpring.Response = 0.42;
-            _widthSpring.DampingFraction = 0.93;
+            _widthSpring.Response = 0.36;
+            _widthSpring.DampingFraction = 0.96;
             _widthSpring.AnimateTo(targetW, _currentWidth);
         }
     }
@@ -989,8 +989,8 @@ public partial class NotchWindow : Window
             InlineSettings.Visibility = Visibility.Collapsed;
 
             double targetH = GetTopOpenHeight();
-            _heightSpring.Response = 0.42;
-            _heightSpring.DampingFraction = 0.93;
+            _heightSpring.Response = 0.36;
+            _heightSpring.DampingFraction = 0.96;
             _heightSpring.AnimateTo(targetH, _currentHeight);
         }
         else
@@ -998,8 +998,8 @@ public partial class NotchWindow : Window
             // Side dock: Hide settings panel and shrink width back
             VerticalSettingsPanel.Visibility = Visibility.Collapsed;
 
-            _widthSpring.Response = 0.42;
-            _widthSpring.DampingFraction = 0.93;
+            _widthSpring.Response = 0.36;
+            _widthSpring.DampingFraction = 0.96;
             _widthSpring.AnimateTo(NotchConstants.SideOpenWidth, _currentWidth);
         }
     }
@@ -1376,12 +1376,12 @@ public partial class NotchWindow : Window
         if (!_applyingSyncedState)
             UserStateChanged?.Invoke(NotchState.Open);
 
-        // Snappy spring (~200 ms settle) so the island answers the click
-        // immediately. Damping stays near-critical: a hair of life, no bounce.
-        _widthSpring.Response = 0.30;
-        _widthSpring.DampingFraction = 0.93;
-        _heightSpring.Response = 0.30;
-        _heightSpring.DampingFraction = 0.93;
+        // Calm near-critical spring: the island answers the click immediately
+        // but lands softly, with no bounce at the end of the travel.
+        _widthSpring.Response = 0.35;
+        _widthSpring.DampingFraction = 0.95;
+        _heightSpring.Response = 0.35;
+        _heightSpring.DampingFraction = 0.95;
 
         if (_dock == NotchDock.Top)
         {
@@ -1401,14 +1401,14 @@ public partial class NotchWindow : Window
             _heightSpring.AnimateTo(openH, _currentHeight);
         }
 
-        _topRadiusSpring.Response = 0.28;
-        _topRadiusSpring.DampingFraction = 0.90;
-        _bottomRadiusSpring.Response = 0.28;
-        _bottomRadiusSpring.DampingFraction = 0.90;
-        _shadowOpacitySpring.Response = 0.30;
-        _shadowOpacitySpring.DampingFraction = 0.92;
-        _contentOpacitySpring.Response = 0.26;
-        _contentOpacitySpring.DampingFraction = 0.94;
+        _topRadiusSpring.Response = 0.34;
+        _topRadiusSpring.DampingFraction = 0.96;
+        _bottomRadiusSpring.Response = 0.34;
+        _bottomRadiusSpring.DampingFraction = 0.96;
+        _shadowOpacitySpring.Response = 0.34;
+        _shadowOpacitySpring.DampingFraction = 0.97;
+        _contentOpacitySpring.Response = 0.32;
+        _contentOpacitySpring.DampingFraction = 0.97;
 
         _topRadiusSpring.AnimateTo(NotchConstants.OpenTopRadius, _currentTopRadius);
         _bottomRadiusSpring.AnimateTo(NotchConstants.OpenBottomRadius, _currentBottomRadius);
@@ -1423,10 +1423,10 @@ public partial class NotchWindow : Window
         _vm.Peek();
         NotifyPluginsStateChanged(NotchState.Peeking);
 
-        _widthSpring.Response = 0.30;
-        _widthSpring.DampingFraction = 0.90;
-        _heightSpring.Response = 0.30;
-        _heightSpring.DampingFraction = 0.90;
+        _widthSpring.Response = 0.34;
+        _widthSpring.DampingFraction = 0.95;
+        _heightSpring.Response = 0.34;
+        _heightSpring.DampingFraction = 0.95;
 
         if (_dock == NotchDock.Top)
         {
@@ -1477,10 +1477,10 @@ public partial class NotchWindow : Window
         HudOverlay.IsActive = _dock == NotchDock.Top;
         VerticalHudOverlay.IsActive = _dock != NotchDock.Top;
 
-        _widthSpring.Response = 0.30;
-        _widthSpring.DampingFraction = 0.98;
-        _heightSpring.Response = 0.30;
-        _heightSpring.DampingFraction = 0.98;
+        _widthSpring.Response = 0.35;
+        _widthSpring.DampingFraction = 1.0;
+        _heightSpring.Response = 0.35;
+        _heightSpring.DampingFraction = 1.0;
 
         if (_dock == NotchDock.Top)
         {
@@ -1498,13 +1498,13 @@ public partial class NotchWindow : Window
                 _currentHeight);
         }
 
-        _topRadiusSpring.Response = 0.28;
-        _topRadiusSpring.DampingFraction = 0.95;
-        _bottomRadiusSpring.Response = 0.28;
-        _bottomRadiusSpring.DampingFraction = 0.95;
-        _shadowOpacitySpring.Response = 0.30;
-        _shadowOpacitySpring.DampingFraction = 0.95;
-        _contentOpacitySpring.Response = 0.24;
+        _topRadiusSpring.Response = 0.34;
+        _topRadiusSpring.DampingFraction = 0.98;
+        _bottomRadiusSpring.Response = 0.34;
+        _bottomRadiusSpring.DampingFraction = 0.98;
+        _shadowOpacitySpring.Response = 0.34;
+        _shadowOpacitySpring.DampingFraction = 0.98;
+        _contentOpacitySpring.Response = 0.32;
         _contentOpacitySpring.DampingFraction = 1.0;
 
         _topRadiusSpring.AnimateTo(NotchConstants.ClosedTopRadius, _currentTopRadius);
@@ -1829,10 +1829,10 @@ public partial class NotchWindow : Window
         InjectPluginUI();
 
         // Animate back to closed dimensions
-        _widthSpring.Response = 0.40;
-        _widthSpring.DampingFraction = 0.93;
-        _heightSpring.Response = 0.40;
-        _heightSpring.DampingFraction = 0.93;
+        _widthSpring.Response = 0.36;
+        _widthSpring.DampingFraction = 0.96;
+        _heightSpring.Response = 0.36;
+        _heightSpring.DampingFraction = 0.96;
 
         if (_dock == NotchDock.Top)
         {

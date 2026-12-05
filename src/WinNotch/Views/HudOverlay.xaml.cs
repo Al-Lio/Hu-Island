@@ -20,7 +20,7 @@ public partial class HudOverlay : UserControl
     private Border? _dragTrack;
     private bool _brightnessInteractionActive;
 
-    private static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(150);
+    private static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(180);
     private static readonly IEasingFunction EnterEase = new CubicEase { EasingMode = EasingMode.EaseOut };
 
     /// <summary>
