@@ -41,7 +41,9 @@ public partial class HubView : UserControl
     private int _pageIndex;
     private bool _pageReady;
     // One physical wheel notch is one section, never a two- or three-page jump.
-    private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
+    // A longer beat keeps rapid back-and-forth scrolling from stacking tab
+    // changes, while a genuinely separate scroll still starts immediately.
+    private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(200);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
     // Incoming page settles over 420 ms; the outgoing page gets a little more
@@ -710,7 +712,8 @@ public partial class HubView : UserControl
         if (e.Delta == 0) return;
         if (ShouldPreserveWheel(e.OriginalSource as DependencyObject)) return;
 
-        // Cooldown absorbs touchpad inertial bursts that arrive as many small deltas.
+        // Cooldown absorbs touchpad inertial bursts: events inside the window are
+        // discarded (not queued), so the next separate scroll starts normally.
         DateTime now = DateTime.UtcNow;
         if (now - _lastWheelSectionChange < WheelSectionCooldown)
         {
