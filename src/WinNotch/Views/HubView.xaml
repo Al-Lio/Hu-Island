@@ -1,0 +1,780 @@
+<UserControl x:Class="WinNotch.Views.HubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:WinNotch.Views"
+             Height="192"
+             FontFamily="Segoe UI Variable Display, Segoe UI"
+             SnapsToDevicePixels="True"
+             UseLayoutRounding="True">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Components/SliderStyle.xaml"/>
+                <ResourceDictionary Source="Components/IconButtonStyle.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Flat text/icon button -->
+            <Style x:Key="HubGhostButton" TargetType="Button">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Foreground" Value="{DynamicResource HuTaoMutedTextBrush}"/>
+                <Setter Property="Padding" Value="5,2"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                    CornerRadius="7" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Bottom pill dock button -->
+            <Style x:Key="DockButton" TargetType="Button">
+                <Setter Property="Width" Value="34"/>
+                <Setter Property="Height" Value="24"/>
+                <Setter Property="Margin" Value="0.5,0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource HuTaoMutedTextBrush}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                    CornerRadius="12">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoCrimsonBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Accumulator / task buttons -->
+            <Style x:Key="HubPillButton" TargetType="Button">
+                <Setter Property="Height" Value="26"/>
+                <Setter Property="Padding" Value="6,0"/>
+                <Setter Property="Background" Value="{DynamicResource HuTaoSurfaceHiBrush}"/>
+                <Setter Property="Foreground" Value="{DynamicResource HuTaoWarmTextBrush}"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                    CornerRadius="13" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Side chevrons -->
+            <Style x:Key="HubArrowButton" TargetType="Button">
+                <Setter Property="Width" Value="18"/>
+                <Setter Property="Height" Value="42"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource HuTaoMutedTextBrush}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="9">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource HuTaoAmberBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Media transport -->
+            <Style x:Key="MediaTransport" TargetType="Button">
+                <Setter Property="Width" Value="26"/>
+                <Setter Property="Height" Value="26"/>
+                <Setter Property="Margin" Value="1,0"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Foreground" Value="{DynamicResource HuTaoWarmTextBrush}"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="13">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="MediaPlayButton" TargetType="Button">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="30"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="Background" Value="{DynamicResource HuTaoCrimsonBrush}"/>
+                <Setter Property="Foreground" Value="#FFF5F5"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="15">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#D63838" BlurRadius="8" ShadowDepth="0" Opacity="0.55"/>
+                                </Border.Effect>
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="#F04A3A"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- To-do checkbox -->
+            <Style x:Key="TodoCheck" TargetType="CheckBox">
+                <Setter Property="Width" Value="16"/>
+                <Setter Property="Height" Value="16"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="CheckBox">
+                            <Border x:Name="Box" Width="16" Height="16" CornerRadius="8"
+                                    Background="Transparent"
+                                    BorderBrush="{DynamicResource HuTaoBorderBrush}"
+                                    BorderThickness="1.2">
+                                <TextBlock x:Name="Tick" Text="✓" FontSize="9" FontWeight="Bold"
+                                           Foreground="{DynamicResource HuTaoAmberBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Opacity="0"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource HuTaoAmberBrush}"/>
+                                    <Setter TargetName="Tick" Property="Opacity" Value="1"/>
+                                </Trigger>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource HuTaoAmberBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="TodoRow" TargetType="ListBoxItem">
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="0,1"/>
+                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}"
+                                    CornerRadius="7" Padding="5,3">
+                                <ContentPresenter/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="#14F5A623"/>
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource HuTaoAmberSoftBrush}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid x:Name="HubRoot" Margin="12,6,12,5"
+          Background="Transparent"
+          PreviewMouseWheel="OnHubPreviewMouseWheel">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="20"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ═══ Header ═══ -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Path Data="M5,0 L10,5 L5,10 L0,5 Z" Fill="{DynamicResource HuTaoCrimsonBrush}"
+                      Width="7" Height="7" Stretch="Fill"/>
+                <TextBlock x:Name="PageTitle" Text="Universal Player"
+                           FontSize="11.5" FontWeight="SemiBold"
+                           Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                           Margin="6,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal"
+                        HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="⚡" FontSize="10"
+                           Foreground="{DynamicResource HuTaoAmberBrush}"
+                           Margin="0,0,4,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="HeaderDate" Text="Tue 24 Nov 2026"
+                           FontSize="11" Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                           VerticalAlignment="Center"/>
+                <TextBlock x:Name="HeaderTime" Text="04:02"
+                           FontSize="11" FontWeight="Bold"
+                           Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                           Margin="5,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Button x:Name="GearButton" Grid.Column="2" Click="OnGearClick"
+                    Style="{StaticResource HubGhostButton}" Width="22" Height="22"
+                    ToolTip="Settings">
+                <TextBlock Text="⚙" FontSize="11" Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+            </Button>
+        </Grid>
+
+        <!-- ═══ Pages ═══ (clip sideways slide to the 440x215 frame) ═══ -->
+        <Grid Grid.Row="1" ClipToBounds="True" Margin="0,3,0,2" Background="Transparent">
+
+            <!-- ─── Universal media player ─── -->
+            <Grid x:Name="MediaPage" Margin="18,0" Background="Transparent">
+                <Grid x:Name="MediaContent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Grid Width="64" Height="64" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <Border CornerRadius="12" Background="{DynamicResource HuTaoCrimsonDeepBrush}">
+                            <TextBlock Text="♪" FontSize="24" Opacity="0.55"
+                                       Foreground="{DynamicResource HuTaoAmberBrush}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border CornerRadius="12" ClipToBounds="True"
+                                BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+                            <Image x:Name="MediaAlbumImage" Stretch="UniformToFill"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+                    </Grid>
+
+                    <Grid Grid.Column="1" VerticalAlignment="Center">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock x:Name="MediaTitleText" Grid.Row="0"
+                                   Text="Nothing playing" FontSize="15" FontWeight="Bold"
+                                   Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                                   TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="MediaArtistText" Grid.Row="1"
+                                   Text="Start a track in any app" FontSize="10.5"
+                                   Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                   Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="MediaAlbumText" Grid.Row="2"
+                                   Text="" FontSize="9"
+                                   Foreground="{DynamicResource TextFaintBrush}"
+                                   Margin="0,1,0,0" TextTrimming="CharacterEllipsis"/>
+
+                        <!-- Progress -->
+                        <Grid Grid.Row="3" Margin="0,6,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="MediaElapsedText" Grid.Column="0" Text="0:00"
+                                       FontSize="9" Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,6,0"
+                                       FontFamily="Cascadia Mono, Consolas"/>
+                            <Border x:Name="MediaProgressTrack" Grid.Column="1" Height="3" CornerRadius="2"
+                                    Background="{DynamicResource ProgressTrackBrush}"
+                                    VerticalAlignment="Center" Cursor="Hand"
+                                    MouseLeftButtonDown="OnMediaProgressMouseDown"
+                                    MouseMove="OnMediaProgressMouseMove"
+                                    MouseLeftButtonUp="OnMediaProgressMouseUp"
+                                    LostMouseCapture="OnMediaProgressLostCapture">
+                                <Border x:Name="MediaProgressFill" Height="3" CornerRadius="2"
+                                        HorizontalAlignment="Left"
+                                        Background="{DynamicResource HuTaoCrimsonBrush}"/>
+                            </Border>
+                            <TextBlock x:Name="MediaDurationText" Grid.Column="2" Text="0:00"
+                                       FontSize="9" Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                       VerticalAlignment="Center" Margin="6,0,0,0"
+                                       FontFamily="Cascadia Mono, Consolas"/>
+                        </Grid>
+
+                        <!-- Transport + volume -->
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Orientation="Horizontal">
+                                <Button Click="OnMediaShuffleClick" Style="{StaticResource MediaTransport}"
+                                        ToolTip="Shuffle" Opacity="0.55">
+                                    <TextBlock x:Name="MediaShuffleIcon" Text="⇄" FontSize="13"/>
+                                </Button>
+                                <Button Click="OnMediaPrevClick" Style="{StaticResource MediaTransport}"
+                                        ToolTip="Previous">
+                                    <TextBlock Text="⏮" FontSize="13"/>
+                                </Button>
+                                <Button Click="OnMediaPlayPauseClick" Style="{StaticResource MediaPlayButton}"
+                                        ToolTip="Play / pause">
+                                    <TextBlock x:Name="MediaPlayIcon" Text="▶" FontSize="13" Margin="1,0,0,0"/>
+                                </Button>
+                                <Button Click="OnMediaNextClick" Style="{StaticResource MediaTransport}"
+                                        ToolTip="Next">
+                                    <TextBlock Text="⏭" FontSize="13"/>
+                                </Button>
+                                <Button Click="OnMediaRepeatClick" Style="{StaticResource MediaTransport}"
+                                        ToolTip="Repeat" Opacity="0.55">
+                                    <TextBlock x:Name="MediaRepeatIcon" Text="↻" FontSize="13"/>
+                                </Button>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Click="OnMuteClick" Style="{StaticResource HubGhostButton}"
+                                        Padding="2,0" ToolTip="Mute">
+                                    <TextBlock x:Name="MuteIcon" Text="🔊" FontSize="11"/>
+                                </Button>
+                                <Slider x:Name="VolumeSlider" Width="62" Margin="2,0,4,0"
+                                        Style="{StaticResource CompactSlider}"
+                                        Minimum="0" Maximum="100" Value="70"
+                                        ValueChanged="OnVolumeSliderChanged"/>
+                                <TextBlock x:Name="VolumeValueText" Text="70%"
+                                           FontSize="9.5" Width="28" TextAlignment="Right"
+                                           Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                           VerticalAlignment="Center"
+                                           FontFamily="Cascadia Mono, Consolas"/>
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <!-- Empty media state -->
+                <Grid x:Name="MediaNoPanel" Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="♫" FontSize="22" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource HuTaoCrimsonBrush}" Opacity="0.85"/>
+                        <TextBlock Text="Nothing playing" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                                   HorizontalAlignment="Center" Margin="0,3,0,1"/>
+                        <TextBlock Text="Play something in Spotify, YouTube, Chrome or Edge."
+                                   FontSize="9.5" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- ─── Local to-do list ─── -->
+            <Grid x:Name="TodoPage" Margin="18,0" Visibility="Collapsed" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="152"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                    <TextBlock x:Name="TodoProgressText" Text="0/0"
+                               FontSize="32" FontWeight="Bold" LineHeight="36"
+                               Foreground="{DynamicResource HuTaoWarmTextBrush}"/>
+                    <TextBlock Text="Task Done Today" FontSize="10"
+                               Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                               Margin="2,0,0,8"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Click="OnTodoAddClick" Style="{StaticResource HubPillButton}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="+" FontSize="12" FontWeight="Bold"
+                                           Foreground="{DynamicResource HuTaoAmberBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Add Task" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnTodoEditClick" Style="{StaticResource HubPillButton}" Margin="6,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✎" FontSize="11"
+                                           Foreground="{DynamicResource HuTaoAmberBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                <TextBlock Text="Edit Task" FontSize="10" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock x:Name="TodoHintText" Text="Select a task to edit first"
+                               FontSize="9" Width="140" TextWrapping="Wrap"
+                               Foreground="{DynamicResource HuTaoAmberBrush}"
+                               Margin="2,4,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+
+                <Border Grid.Column="1" CornerRadius="14" Padding="8,7"
+                        Background="{DynamicResource HuTaoSurfaceBrush}"
+                        BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <ListBox x:Name="TodoList" Grid.Row="0"
+                                 Background="Transparent" BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource TodoRow}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 SelectionChanged="OnTodoSelectionChanged">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <CheckBox Grid.Column="0" Style="{StaticResource TodoCheck}"
+                                                  VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsDone, Mode=TwoWay}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Text}"
+                                                   FontSize="10.5" Margin="7,0,5,0"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource HuTaoWarmTextBrush}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource HuTaoMutedTextBrush}"/>
+                                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <Button Grid.Column="2" Click="OnDeleteTodoClick"
+                                                Style="{StaticResource HubGhostButton}"
+                                                Width="20" Height="20" Padding="0" ToolTip="Delete task">
+                                            <TextBlock Text="✕" FontSize="9"
+                                                       Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+                                        </Button>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel x:Name="TodoEmptyPanel" Grid.Row="0"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    IsHitTestVisible="False">
+                            <Border Width="34" Height="34" CornerRadius="11"
+                                    Background="{DynamicResource HuTaoSurfaceHiBrush}"
+                                    HorizontalAlignment="Center">
+                                <TextBlock Text="✓" FontSize="18"
+                                           Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="No tasks." FontSize="10.5"
+                                       Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                       HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                        </StackPanel>
+
+                        <!-- Add / edit composer -->
+                        <Border x:Name="TodoComposer" Grid.Row="1" Margin="0,5,0,0"
+                                CornerRadius="10" Padding="3,2"
+                                Background="{DynamicResource HuTaoSurfaceHiBrush}"
+                                BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1"
+                                Visibility="Collapsed">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="TodoComposerText" Grid.Column="0"
+                                         Background="Transparent" BorderThickness="0"
+                                         Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                                         CaretBrush="{DynamicResource HuTaoAmberBrush}"
+                                         FontSize="10.5" Padding="5,2" MaxLength="160"
+                                         VerticalContentAlignment="Center"
+                                         GotFocus="OnTodoComposerGotFocus"
+                                          PreviewMouseDown="OnTodoComposerPreviewMouseDown"
+                                          KeyDown="OnTodoComposerKeyDown"/>
+                                <Button Grid.Column="1" Click="OnTodoSaveClick"
+                                        Style="{StaticResource HubGhostButton}"
+                                        Padding="6,2" ToolTip="Save">
+                                    <TextBlock Text="Save" FontSize="10"
+                                               Foreground="{DynamicResource HuTaoAmberBrush}"/>
+                                </Button>
+                                <Button Grid.Column="2" Click="OnTodoCancelClick"
+                                        Style="{StaticResource HubGhostButton}"
+                                        Padding="5,2" ToolTip="Cancel">
+                                    <TextBlock Text="✕" FontSize="9.5"
+                                               Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ─── File shelf ─── -->
+            <Grid x:Name="ShelfPage" Margin="18,0" Visibility="Collapsed" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border CornerRadius="14" Padding="8,6"
+                        Background="{DynamicResource HuTaoSurfaceBrush}"
+                        BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Drag files anywhere onto the notch to keep them here."
+                                   FontSize="9.5" Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                   Margin="3,0,0,3"/>
+                        <views:ShelfView x:Name="ShelfPanel" Grid.Row="1"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Row="1" Text="Drag a file out of the tray to copy it into any app."
+                           FontSize="9" Foreground="{DynamicResource TextFaintBrush}"
+                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+            </Grid>
+
+            <!-- ─── Offline Pomodoro timer ─── -->
+            <Grid x:Name="CalcPage" Margin="18,0" Visibility="Collapsed" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal"
+                            HorizontalAlignment="Center" Margin="0,0,0,4">
+                    <Button x:Name="PomoFocusPreset" Tag="Focus" Click="OnPomoPresetClick"
+                            Style="{StaticResource HubPillButton}" Content="25m Focus" Margin="0,0,5,0"/>
+                    <Button x:Name="PomoBreakPreset" Tag="Break" Click="OnPomoPresetClick"
+                            Style="{StaticResource HubPillButton}" Content="5m Break"/>
+                </StackPanel>
+
+                <!-- Free duration for the selected phase (1–1440 minutes). -->
+                <StackPanel x:Name="PomoCustomControls" Grid.Row="1" Orientation="Horizontal"
+                            HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Margin="0,0,0,4">
+                    <Button Click="OnPomoAdjustClick" Tag="-5" Style="{StaticResource HubPillButton}"
+                            Height="24" Padding="5,0" Margin="0,0,3,0" ToolTip="Minus 5 minutes">
+                        <TextBlock Text="-5m" FontSize="10"/>
+                    </Button>
+                    <Button Click="OnPomoAdjustClick" Tag="-1" Style="{StaticResource HubPillButton}"
+                            Height="24" Padding="5,0" Margin="0,0,3,0" ToolTip="Minus 1 minute">
+                        <TextBlock Text="-1m" FontSize="10"/>
+                    </Button>
+                    <TextBox x:Name="PomoMinutesText" Width="46" Height="24"
+                             FontSize="11" Padding="0" MaxLength="4"
+                             Background="{DynamicResource HuTaoSurfaceBrush}"
+                             BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1"
+                             Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                             CaretBrush="{DynamicResource HuTaoAmberBrush}"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                             GotFocus="OnPomoMinutesGotFocus"
+                             LostFocus="OnPomoMinutesLostFocus"
+                             PreviewMouseDown="OnPomoMinutesPreviewMouseDown"
+                             KeyDown="OnPomoMinutesKeyDown"/>
+                    <TextBlock Text="m" FontSize="10" Margin="3,0,6,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+                    <Button Click="OnPomoAdjustClick" Tag="1" Style="{StaticResource HubPillButton}"
+                            Height="24" Padding="5,0" Margin="0,0,3,0" ToolTip="Plus 1 minute">
+                        <TextBlock Text="+1m" FontSize="10"/>
+                    </Button>
+                    <Button Click="OnPomoAdjustClick" Tag="5" Style="{StaticResource HubPillButton}"
+                            Height="24" Padding="5,0" ToolTip="Plus 5 minutes">
+                        <TextBlock Text="+5m" FontSize="10"/>
+                    </Button>
+                </StackPanel>
+
+                <Grid Grid.Row="2" Margin="2,0,2,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel VerticalAlignment="Center" Margin="8,0,0,0">
+                        <TextBlock x:Name="PomoTimeText" Text="25:00" FontSize="38" FontWeight="Bold"
+                                   Foreground="{DynamicResource HuTaoAmberBrush}" LineHeight="44"
+                                   FontFamily="Cascadia Mono, Consolas"/>
+                        <TextBlock x:Name="PomoStatusText" Text="Focus · ready" FontSize="9.5"
+                                   Foreground="{DynamicResource HuTaoMutedTextBrush}"
+                                   Margin="2,1,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                VerticalAlignment="Center" HorizontalAlignment="Right">
+                        <Button x:Name="PomoStartPauseButton" Click="OnPomoStartPauseClick"
+                                Style="{StaticResource HubPillButton}" Height="30" MinWidth="58"
+                                ToolTip="Start / pause">
+                            <TextBlock x:Name="PomoStartPauseIcon" Text="▶" FontSize="11"
+                                       Foreground="{DynamicResource HuTaoAmberBrush}"/>
+                        </Button>
+                        <Button x:Name="PomoResetButton" Click="OnPomoResetClick"
+                                Style="{StaticResource HubPillButton}" Height="30" Width="30"
+                                Padding="0" Margin="5,0,0,0" ToolTip="Reset timer">
+                            <TextBlock Text="⟲" FontSize="14"
+                                       Foreground="{DynamicResource HuTaoMutedTextBrush}"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+
+            <!-- ─── Sound & display ─── -->
+            <Grid x:Name="SoundPage" Margin="18,0" Visibility="Collapsed" Background="Transparent">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" CornerRadius="12" Padding="8,7" Margin="0,0,0,6"
+                        Background="{DynamicResource HuTaoSurfaceBrush}"
+                        BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Click="OnMuteClick" Style="{StaticResource HubGhostButton}"
+                                Padding="2,0" ToolTip="Mute">
+                            <TextBlock x:Name="SoundVolumeIcon" Text="🔊" FontSize="13"/>
+                        </Button>
+                        <Slider x:Name="SoundVolumeSlider" Grid.Column="1" Margin="8,0"
+                                Style="{StaticResource CompactSlider}"
+                                Minimum="0" Maximum="100" Value="70"
+                                ValueChanged="OnVolumeSliderChanged"/>
+                        <TextBlock x:Name="SoundVolumeValue" Grid.Column="2" Text="70%"
+                                   Width="36" TextAlignment="Right" FontSize="10"
+                                   Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                                   VerticalAlignment="Center"
+                                   FontFamily="Cascadia Mono, Consolas"/>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="1" CornerRadius="12" Padding="8,7"
+                        Background="{DynamicResource HuTaoSurfaceBrush}"
+                        BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="☀" FontSize="13" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource HuTaoAmberBrush}"/>
+                        <Slider x:Name="BrightnessSlider" Grid.Column="1" Margin="8,0"
+                                Style="{StaticResource CompactSlider}"
+                                Minimum="0" Maximum="100" Value="80"
+                                ValueChanged="OnBrightnessSliderChanged"/>
+                        <TextBlock x:Name="BrightnessValue" Grid.Column="2" Text="80%"
+                                   Width="36" TextAlignment="Right" FontSize="10"
+                                   Foreground="{DynamicResource HuTaoWarmTextBrush}"
+                                   VerticalAlignment="Center"
+                                   FontFamily="Cascadia Mono, Consolas"/>
+                    </Grid>
+                </Border>
+
+                <TextBlock Grid.Row="2"
+                           Text="The notch HUD appears on its own when you use the volume or brightness keys."
+                           FontSize="9" TextWrapping="Wrap" TextAlignment="Center"
+                           Foreground="{DynamicResource TextFaintBrush}"
+                           HorizontalAlignment="Center" Margin="16,7,16,0"/>
+            </Grid>
+
+            <!-- Side chevrons -->
+            <Button x:Name="PrevArrow" Click="OnPrevPageClick"
+                    Style="{StaticResource HubArrowButton}"
+                    HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-4,0,0,0"
+                    ToolTip="Previous feature">
+                <TextBlock Text="‹" FontSize="19" FontWeight="Light"/>
+            </Button>
+            <Button x:Name="NextArrow" Click="OnNextPageClick"
+                    Style="{StaticResource HubArrowButton}"
+                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-4,0"
+                    ToolTip="Next feature">
+                <TextBlock Text="›" FontSize="19" FontWeight="Light"/>
+            </Button>
+        </Grid>
+
+        <!-- ═══ Bottom pill dock ═══ -->
+        <Border Grid.Row="2" HorizontalAlignment="Center" CornerRadius="12"
+                Padding="5,2" Margin="0,2,0,0"
+                Background="{DynamicResource HuTaoDockBrush}"
+                BorderBrush="{DynamicResource HuTaoBorderBrush}" BorderThickness="1">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="DockMedia" Click="OnDockClick" Tag="0" Style="{StaticResource DockButton}"
+                        ToolTip="Universal media player">
+                    <TextBlock Text="♪" FontSize="13"/>
+                </Button>
+                <Button x:Name="DockTodo" Click="OnDockClick" Tag="1" Style="{StaticResource DockButton}"
+                        ToolTip="To-do list">
+                    <TextBlock Text="✓" FontSize="12"/>
+                </Button>
+                <Button x:Name="DockShelf" Click="OnDockClick" Tag="2" Style="{StaticResource DockButton}"
+                        ToolTip="File shelf">
+                    <TextBlock Text="▤" FontSize="12"/>
+                </Button>
+                <Button x:Name="DockCalc" Click="OnDockClick" Tag="3" Style="{StaticResource DockButton}"
+                        ToolTip="Pomodoro timer">
+                    <TextBlock Text="◷" FontSize="13"/>
+                </Button>
+                <Button x:Name="DockSound" Click="OnDockClick" Tag="4" Style="{StaticResource DockButton}"
+                        ToolTip="Volume &amp; brightness">
+                    <TextBlock Text="◐" FontSize="13"/>
+                </Button>
+                <Border Width="1" Margin="3,3,2,3" Background="{DynamicResource HuTaoBorderBrush}"/>
+                <Button x:Name="DockGear" Click="OnGearClick" Style="{StaticResource DockButton}" ToolTip="Settings">
+                    <TextBlock Text="⚙" FontSize="11"/>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

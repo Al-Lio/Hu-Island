@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RootNamespace>WinNotch</RootNamespace>
+    <AssemblyName>WinNotch</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+
+    <!-- App metadata -->
+    <ApplicationIcon>Assets\Icons\WinNotch.ico</ApplicationIcon>
+    <Version>0.6.2</Version>
+    <FileVersion>0.6.2.0</FileVersion>
+    <AssemblyVersion>0.6.2.0</AssemblyVersion>
+    <Product>WinNotch</Product>
+    <Description>Dynamic Island-inspired notch overlay for Windows</Description>
+    <Company>N3uralCreativity</Company>
+    <Copyright>Copyright © 2026 N3uralCreativity. Licensed under GPL-3.0.</Copyright>
+
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+
+    <!-- Publish settings (applied only via: dotnet publish -c Release) -->
+    <PublishSingleFile Condition="'$(Configuration)' == 'Release'">true</PublishSingleFile>
+    <SelfContained Condition="'$(Configuration)' == 'Release'">true</SelfContained>
+    <RuntimeIdentifier Condition="'$(Configuration)' == 'Release'">win-x64</RuntimeIdentifier>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.*" />
+    <PackageReference Include="NAudio" Version="2.2.*" />
+    <PackageReference Include="System.Management" Version="10.0.6" />
+  </ItemGroup>
+
+</Project>

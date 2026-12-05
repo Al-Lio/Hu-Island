@@ -1,0 +1,75 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- ═══ Hu Tao Theme — dark lacquer, crimson, amber ═══ -->
+
+    <!-- Notch: near-black lacquer with a warm crimson undertone -->
+    <SolidColorBrush x:Key="NotchFillBrush" Color="#E80D090A"/>
+    <SolidColorBrush x:Key="NotchShadowBrush" Color="#B0000000"/>
+    <SolidColorBrush x:Key="NotchBorderBrush" Color="#55D63838"/>
+
+    <!-- Hu Tao signature accents (static — not overwritten by ThemeService) -->
+    <SolidColorBrush x:Key="HuTaoCrimsonBrush" Color="#D63838"/>
+    <SolidColorBrush x:Key="HuTaoCrimsonDeepBrush" Color="#8E1F22"/>
+    <SolidColorBrush x:Key="HuTaoAmberBrush" Color="#F5A623"/>
+    <SolidColorBrush x:Key="HuTaoAmberSoftBrush" Color="#33F5A623"/>
+    <SolidColorBrush x:Key="HuTaoWarmTextBrush" Color="#FFF5F5"/>
+    <SolidColorBrush x:Key="HuTaoMutedTextBrush" Color="#9C8A88"/>
+    <SolidColorBrush x:Key="HuTaoSurfaceBrush" Color="#1A1213"/>
+    <SolidColorBrush x:Key="HuTaoSurfaceHiBrush" Color="#241A1B"/>
+    <SolidColorBrush x:Key="HuTaoBorderBrush" Color="#3A1F21"/>
+    <SolidColorBrush x:Key="HuTaoDockBrush" Color="#24141617"/>
+    <SolidColorBrush x:Key="HuTaoGlowBrush" Color="#66D63838"/>
+
+    <!-- Text hierarchy — warm white, never pure grey -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFF5F5"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#D8C9C7"/>
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#B8A6A4"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#9C8A88"/>
+    <SolidColorBrush x:Key="TextDimBrush" Color="#8A7876"/>
+    <SolidColorBrush x:Key="TextSubtleBrush" Color="#766664"/>
+    <SolidColorBrush x:Key="TextFaintBrush" Color="#625452"/>
+    <SolidColorBrush x:Key="TextFaintestBrush" Color="#4E4242"/>
+    <SolidColorBrush x:Key="SettingLabelBrush" Color="#C9B9B7"/>
+    <SolidColorBrush x:Key="BatteryTextBrush" Color="#A99795"/>
+
+    <!-- Surfaces -->
+    <SolidColorBrush x:Key="SeparatorBrush" Color="#3A2527"/>
+    <SolidColorBrush x:Key="ProgressTrackBrush" Color="#3A2B2C"/>
+    <SolidColorBrush x:Key="ProgressFillBrush" Color="#D63838"/>
+    <SolidColorBrush x:Key="SegmentedBgBrush" Color="#1A1213"/>
+    <SolidColorBrush x:Key="SegmentedCheckedBgBrush" Color="#2A1D1E"/>
+
+    <!-- Toggle switch -->
+    <SolidColorBrush x:Key="ToggleTrackOffBrush" Color="#3A2B2C"/>
+    <SolidColorBrush x:Key="ToggleThumbBrush" Color="#FFF5F5"/>
+
+    <!-- Segmented radio text -->
+    <SolidColorBrush x:Key="SegmentedTextBrush" Color="#8A7876"/>
+    <SolidColorBrush x:Key="SegmentedHoverBgBrush" Color="#22D63838"/>
+    <SolidColorBrush x:Key="SegmentedHoverTextBrush" Color="#D8C9C7"/>
+    <SolidColorBrush x:Key="SegmentedCheckedTextBrush" Color="#FFF5F5"/>
+
+    <!-- Overlays / hover -->
+    <SolidColorBrush x:Key="TransportHoverBrush" Color="#33D63838"/>
+    <SolidColorBrush x:Key="TransportPressedBrush" Color="#55F5A623"/>
+    <SolidColorBrush x:Key="HoverOverlayBrush" Color="#1FD63838"/>
+    <SolidColorBrush x:Key="PressedOverlayBrush" Color="#3AF5A623"/>
+
+    <!-- Scrollbar -->
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#55D63838"/>
+    <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#88F5A623"/>
+    <SolidColorBrush x:Key="ScrollThumbDragBrush" Color="#AAF5A623"/>
+
+    <!-- Battery -->
+    <SolidColorBrush x:Key="BatteryBorderBrush" Color="#8A7876"/>
+    <SolidColorBrush x:Key="BatteryNormalFillBrush" Color="#FFF5F5"/>
+
+    <!-- HUD -->
+    <SolidColorBrush x:Key="HudIconBrush" Color="#F5A623"/>
+    <SolidColorBrush x:Key="HudSliderFillBrush" Color="#F5A623"/>
+
+    <!-- Audio visualizer -->
+    <Color x:Key="VisualizerBarColor">#F5A623</Color>
+
+</ResourceDictionary>

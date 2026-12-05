@@ -1,0 +1,16 @@
+<UserControl x:Class="WinNotch.Views.ClockWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Width="64" Height="24"
+             ClipToBounds="False">
+
+    <!-- Digital fallback for the centre column when Hu Tao's eyes are off. -->
+    <TextBlock x:Name="TimeText"
+               Text="12:00"
+               Foreground="White"
+               FontFamily="Segoe UI"
+               FontSize="15"
+               FontWeight="Bold"
+               HorizontalAlignment="Center"
+               VerticalAlignment="Center"/>
+</UserControl>

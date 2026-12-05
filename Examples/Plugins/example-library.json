@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "plugins": [
+    {
+      "id": "com.example.helloworld",
+      "name": "Hello World",
+      "version": "1.0.0",
+      "author": "Your Name",
+      "description": "A simple example plugin for WinNotch.",
+      "minimumWinNotchVersion": "0.6.2",
+      "downloadUrl": "https://github.com/you/your-plugin/releases/download/v1.0.0/HelloWorldPlugin.dll",
+      "homepage": "https://github.com/you/your-plugin",
+      "iconUrl": "",
+      "category": "Widget",
+      "permissions": [],
+      "dependencies": [],
+      "sha256": "0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+      "releaseDate": "2026-04-23T00:00:00Z",
+      "isVerified": false
+    },
+    {
+      "id": "com.example.focuscompanion",
+      "name": "Focus Companion",
+      "version": "1.2.0",
+      "author": "Community Developer",
+      "description": "Adds a compact focus widget with countdowns and session summaries.",
+      "minimumWinNotchVersion": "0.6.2",
+      "downloadUrl": "https://github.com/example/focus-companion/releases/download/v1.2.0/FocusCompanionPlugin.dll",
+      "homepage": "https://github.com/example/focus-companion",
+      "iconUrl": "",
+      "category": "Productivity",
+      "permissions": [],
+      "dependencies": [],
+      "sha256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+      "releaseDate": "2026-04-23T00:00:00Z",
+      "isVerified": false
+    }
+  ]
+}
