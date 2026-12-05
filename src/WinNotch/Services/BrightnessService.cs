@@ -160,6 +160,7 @@ public class BrightnessService : IDisposable
         level = Math.Clamp(level, 0, 100);
 
         bool notify;
+        bool startWorker;
         lock (_sync)
         {
             notify = _brightness != level;
@@ -170,16 +171,20 @@ public class BrightnessService : IDisposable
             _pendingBrightness = level;
             _lastUserInputTick = Environment.TickCount64;
 
-            if (_writeWorkerRunning)
-                return;
-
-            _writeWorkerRunning = true;
+            // The worker may already be draining an older value; the new level
+            // is simply queued. The optimistic event must still fire for every
+            // distinct level, otherwise fast key repeats would leave listeners
+            // stuck on the first value until the WMI round-trip catches up.
+            startWorker = !_writeWorkerRunning;
+            if (startWorker)
+                _writeWorkerRunning = true;
         }
 
         if (notify)
             BrightnessChanged?.Invoke(level);
 
-        _ = Task.Run(ProcessWritesAsync);
+        if (startWorker)
+            _ = Task.Run(ProcessWritesAsync);
     }
 
     private async Task ProcessWritesAsync()

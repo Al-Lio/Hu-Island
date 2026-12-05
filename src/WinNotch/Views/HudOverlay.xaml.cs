@@ -2,6 +2,8 @@ using System;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using WinNotch.Services;
 
@@ -17,6 +19,9 @@ public partial class HudOverlay : UserControl
     private bool _isDragging;
     private Border? _dragTrack;
     private bool _brightnessInteractionActive;
+
+    private static readonly TimeSpan EnterDuration = TimeSpan.FromMilliseconds(150);
+    private static readonly IEasingFunction EnterEase = new CubicEase { EasingMode = EasingMode.EaseOut };
 
     /// <summary>
     /// When false, Show() is a no-op. The host disables the inactive instance
@@ -156,6 +161,7 @@ public partial class HudOverlay : UserControl
         {
             HudShown?.Invoke();
             Visibility = Visibility.Visible;
+            PlayEnterAnimation();
         }
 
         if (_isDragging)
@@ -166,6 +172,52 @@ public partial class HudOverlay : UserControl
         }
 
         RestartDismissTimer();
+    }
+
+    /// <summary>
+    /// Soft entrance for the hidden -> visible swap: a quick fade, a small
+    /// upward drift and a hair of scale, all on RenderTransform so the host's
+    /// width spring is the only layout mover.
+    /// </summary>
+    private void PlayEnterAnimation()
+    {
+        ClearEnterAnimation();
+
+        if (!SystemParameters.ClientAreaAnimation)
+            return;
+
+        var fade = new DoubleAnimation(0, 1, EnterDuration)
+        {
+            EasingFunction = EnterEase,
+            FillBehavior = FillBehavior.Stop
+        };
+        var slide = new DoubleAnimation(3, 0, EnterDuration)
+        {
+            EasingFunction = EnterEase,
+            FillBehavior = FillBehavior.Stop
+        };
+        var scale = new DoubleAnimation(0.985, 1, EnterDuration)
+        {
+            EasingFunction = EnterEase,
+            FillBehavior = FillBehavior.Stop
+        };
+
+        BeginAnimation(OpacityProperty, fade, HandoffBehavior.SnapshotAndReplace);
+        HudSlide.BeginAnimation(TranslateTransform.YProperty, slide, HandoffBehavior.SnapshotAndReplace);
+        HudScale.BeginAnimation(ScaleTransform.ScaleXProperty, scale, HandoffBehavior.SnapshotAndReplace);
+        HudScale.BeginAnimation(ScaleTransform.ScaleYProperty, scale, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void ClearEnterAnimation()
+    {
+        BeginAnimation(OpacityProperty, null);
+        Opacity = 1;
+        HudSlide.BeginAnimation(TranslateTransform.YProperty, null);
+        HudSlide.Y = 0;
+        HudScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        HudScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        HudScale.ScaleX = 1;
+        HudScale.ScaleY = 1;
     }
 
     private void RestartDismissTimer()
@@ -190,6 +242,7 @@ public partial class HudOverlay : UserControl
 
         Visibility = Visibility.Collapsed;
         _currentType = HudType.None;
+        ClearEnterAnimation();
         HudDismissed?.Invoke();
     }
 

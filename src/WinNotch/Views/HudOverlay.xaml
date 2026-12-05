@@ -4,8 +4,14 @@
              Visibility="Collapsed">
 
     <!-- Compact inline HUD shown in closed notch for volume/brightness changes -->
-    <Grid HorizontalAlignment="Stretch" VerticalAlignment="Center"
-          Margin="6,0,6,0">
+    <Grid x:Name="HudRoot" HorizontalAlignment="Stretch" VerticalAlignment="Center"
+          Margin="6,0,6,0" RenderTransformOrigin="0.5,0.5">
+        <Grid.RenderTransform>
+            <TransformGroup>
+                <ScaleTransform x:Name="HudScale" ScaleX="1" ScaleY="1"/>
+                <TranslateTransform x:Name="HudSlide"/>
+            </TransformGroup>
+        </Grid.RenderTransform>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="*"/>

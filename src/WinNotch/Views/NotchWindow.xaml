@@ -132,7 +132,13 @@
                  eye is never sheared by the rounded clip. -->
             <Grid x:Name="ContentGrid" ClipToBounds="False">
                 <!-- Closed state: clean symmetric 44 / flexible / 44 columns -->
-                <Grid x:Name="ClosedContent" Opacity="1">
+                <Grid x:Name="ClosedContent" Opacity="1" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="ClosedContentScale" ScaleX="1" ScaleY="1"/>
+                            <TranslateTransform x:Name="ClosedContentSlide"/>
+                        </TransformGroup>
+                    </Grid.RenderTransform>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="44"/>
                         <ColumnDefinition Width="*" MinWidth="64"/>
@@ -220,7 +226,13 @@
                 </Grid>
 
                 <!-- Open state content: the Hu Tao hub -->
-                <Grid x:Name="OpenContent" Opacity="0" Margin="0">
+                <Grid x:Name="OpenContent" Opacity="0" Margin="0" RenderTransformOrigin="0.5,0.5">
+                    <Grid.RenderTransform>
+                        <TransformGroup>
+                            <ScaleTransform x:Name="OpenContentScale" ScaleX="1" ScaleY="1"/>
+                            <TranslateTransform x:Name="OpenContentSlide"/>
+                        </TransformGroup>
+                    </Grid.RenderTransform>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>

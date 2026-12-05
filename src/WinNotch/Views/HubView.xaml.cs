@@ -43,10 +43,16 @@ public partial class HubView : UserControl
     private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
-    private static readonly TimeSpan PageSlideDuration = TimeSpan.FromMilliseconds(190);
-    private static readonly IEasingFunction PageSlideEase = new CubicEase { EasingMode = EasingMode.EaseOut };
+    private static readonly TimeSpan PageSlideDuration = TimeSpan.FromMilliseconds(180);
+    private static readonly IEasingFunction PageSlideEase = new QuinticEase { EasingMode = EasingMode.EaseOut };
     private static readonly IEasingFunction PageFadeEase = new CubicEase { EasingMode = EasingMode.EaseOut };
     private const double PageSlideOffset = 24;
+    private const double PageScaleFrom = 0.985;
+
+    // The page currently sliding out. Kept alive until its exit animation ends
+    // so a fast wheel/click burst cross-fades instead of hard-cutting.
+    private FrameworkElement? _exitingPage;
+    private int _pageTransitionVersion;
     private double _lastProgress;
     private bool _isSeeking;
     private bool _syncingVolume;
@@ -349,17 +355,16 @@ public partial class HubView : UserControl
 
     private void SyncBrightness(int value)
     {
-        // While the user drags, the pointer owns the thumb. Writing the whole
-        // integer service value back into the slider would quantise it every
-        // frame and fight the drag, which reads as a laggy slider. Local
-        // changes from OnBrightnessSliderChanged are also marked authoritative
-        // with _syncingBrightness so the synchronous event can't bounce it.
-        if (!_brightnessDragging && !_syncingBrightness)
-        {
-            _syncingBrightness = true;
-            BrightnessSlider.Value = value;
-            _syncingBrightness = false;
-        }
+        // While the user drags — or while our own optimistic SetBrightness is
+        // echoing back — the pointer and the local label are authoritative.
+        // Writing the integer service value back into the slider would
+        // quantise it every frame and fight the drag, which reads as lag.
+        if (_brightnessDragging || _syncingBrightness)
+            return;
+
+        _syncingBrightness = true;
+        BrightnessSlider.Value = value;
+        _syncingBrightness = false;
 
         BrightnessValue.Text = $"{value}%";
     }
@@ -731,17 +736,38 @@ public partial class HubView : UserControl
         if (_pageReady && next == previous) return;
 
         int direction = ResolvePageDirection(previous, next);
+        FrameworkElement? previousPage = _pageReady ? GetPageElement(previous) : null;
         _pageIndex = next;
         _pageReady = true;
 
         if (_pageIndex != 1 && TodoComposer.Visibility == Visibility.Visible)
             CloseComposer();
 
-        MediaPage.Visibility = _pageIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
-        TodoPage.Visibility = _pageIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
-        ShelfPage.Visibility = _pageIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
-        CalcPage.Visibility = _pageIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
-        SoundPage.Visibility = _pageIndex == 4 ? Visibility.Visible : Visibility.Collapsed;
+        // Collapse any older page that is still mid-exit; the immediate
+        // previous page is allowed to animate out below.
+        var staleExitingPage = _exitingPage;
+        if (staleExitingPage != null &&
+            !ReferenceEquals(staleExitingPage, previousPage) &&
+            !ReferenceEquals(staleExitingPage, GetPageElement(_pageIndex)))
+        {
+            staleExitingPage.Visibility = Visibility.Collapsed;
+            ResetPageMotion(staleExitingPage);
+        }
+
+        var pages = new[] { MediaPage, TodoPage, ShelfPage, CalcPage, SoundPage };
+        for (int i = 0; i < pages.Length; i++)
+        {
+            var page = pages[i];
+            if (i == _pageIndex)
+            {
+                page.Visibility = Visibility.Visible;
+                page.IsHitTestVisible = true;
+            }
+            else if (!ReferenceEquals(page, previousPage))
+            {
+                page.Visibility = Visibility.Collapsed;
+            }
+        }
 
         PageTitle.Text = PageTitles[_pageIndex];
 
@@ -758,8 +784,18 @@ public partial class HubView : UserControl
             docks[i].Background = active ? activeBackground : idleBackground;
         }
 
-        AnimateActivePage(direction);
+        AnimatePageTransition(previousPage, GetPageElement(_pageIndex), direction);
     }
+
+    private FrameworkElement? GetPageElement(int index) => index switch
+    {
+        0 => MediaPage,
+        1 => TodoPage,
+        2 => ShelfPage,
+        3 => CalcPage,
+        4 => SoundPage,
+        _ => null
+    };
 
     private static int ResolvePageDirection(int previous, int next)
     {
@@ -770,60 +806,242 @@ public partial class HubView : UserControl
         return forward <= backward ? 1 : -1;
     }
 
-    private void AnimateActivePage(int direction)
+    /// <summary>
+    /// Cross-fades/slides the outgoing page toward the exit direction while the
+    /// incoming page eases in from the opposite side. Everything is driven by
+    /// RenderTransform (translate + tiny scale) and Opacity, so no layout pass
+    /// is scheduled per frame. Exit animations are versioned so a rapid wheel
+    /// burst can interrupt them without leaving a ghost page behind.
+    /// </summary>
+    private void AnimatePageTransition(
+        FrameworkElement? outgoing,
+        FrameworkElement? incoming,
+        int direction)
     {
-        if (!_pageReady) return;
+        if (incoming == null) return;
 
-        FrameworkElement? page = _pageIndex switch
-        {
-            0 => MediaPage,
-            1 => TodoPage,
-            2 => ShelfPage,
-            3 => CalcPage,
-            4 => SoundPage,
-            _ => null
-        };
-        if (page == null) return;
+        int version = ++_pageTransitionVersion;
+        ResetPageOverlays(outgoing, incoming);
 
-        // Keep a local transform per page so we never lock a shared resource.
-        if (page.RenderTransform is not TranslateTransform slide)
+        if (!SystemParameters.ClientAreaAnimation)
         {
-            slide = new TranslateTransform();
-            page.RenderTransform = slide;
+            if (outgoing != null && !ReferenceEquals(outgoing, incoming))
+            {
+                outgoing.Visibility = Visibility.Collapsed;
+                ResetPageMotion(outgoing);
+            }
+            ResetPageMotion(incoming);
+            _exitingPage = null;
+            return;
         }
 
-        double fromX = direction >= 0 ? PageSlideOffset : -PageSlideOffset;
-        slide.BeginAnimation(TranslateTransform.XProperty, null);
+        _exitingPage = outgoing != null && !ReferenceEquals(outgoing, incoming)
+            ? outgoing
+            : null;
+
+        if (_exitingPage != null)
+        {
+            _exitingPage.IsHitTestVisible = false;
+            System.Windows.Controls.Panel.SetZIndex(_exitingPage, 0);
+            AnimatePageExit(_exitingPage, direction, version);
+        }
+
+        System.Windows.Controls.Panel.SetZIndex(incoming, 1);
+        AnimatePageEnter(incoming, direction, version);
+    }
+
+    private void AnimatePageEnter(FrameworkElement page, int direction, int version)
+    {
+        var (scale, slide) = EnsurePageTransform(page);
+
+        // Read the effective (possibly mid-animation) values before removing the
+        // animations so a fast back-and-forth continues from where it is.
+        double startOpacity = page.Opacity;
+        double startX = slide.X;
+        double startScale = scale.ScaleX;
+
         page.BeginAnimation(UIElement.OpacityProperty, null);
-        slide.X = fromX;
-        page.Opacity = 0.0;
+        slide.BeginAnimation(TranslateTransform.XProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
 
-        var slideAnim = new DoubleAnimation(fromX, 0, PageSlideDuration)
+        // A page sitting at rest starts fully offscreen/faded. A page caught
+        // mid-transition keeps its current visual state for continuity.
+        bool atRest = startOpacity > 0.999 &&
+                      Math.Abs(startX) < 0.5 &&
+                      Math.Abs(startScale - 1.0) < 0.002;
+        if (atRest)
         {
-            EasingFunction = PageSlideEase,
-            FillBehavior = FillBehavior.Stop
-        };
-        slideAnim.Completed += (_, _) =>
-        {
-            // Write the resting value back as a local value so the next wheel/click
-            // can animate from a clean, unlocked state.
-            slide.BeginAnimation(TranslateTransform.XProperty, null);
-            slide.X = 0;
-        };
+            startOpacity = 0;
+            startX = direction >= 0 ? PageSlideOffset : -PageSlideOffset;
+            startScale = PageScaleFrom;
+        }
 
-        var fadeAnim = new DoubleAnimation(0, 1, PageSlideDuration)
+        // Seed the base values with the start pose too, so even the very first
+        // frame after BeginAnimation cannot flash the resting page.
+        page.Opacity = startOpacity;
+        slide.X = startX;
+        scale.ScaleX = startScale;
+        scale.ScaleY = startScale;
+
+        var fadeAnim = new DoubleAnimation(startOpacity, 1, PageSlideDuration)
         {
             EasingFunction = PageFadeEase,
-            FillBehavior = FillBehavior.Stop
+            FillBehavior = FillBehavior.HoldEnd
         };
         fadeAnim.Completed += (_, _) =>
         {
+            if (version != _pageTransitionVersion) return;
             page.BeginAnimation(UIElement.OpacityProperty, null);
             page.Opacity = 1;
         };
 
-        slide.BeginAnimation(TranslateTransform.XProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
+        var slideAnim = new DoubleAnimation(startX, 0, PageSlideDuration)
+        {
+            EasingFunction = PageSlideEase,
+            FillBehavior = FillBehavior.HoldEnd
+        };
+        slideAnim.Completed += (_, _) =>
+        {
+            if (version != _pageTransitionVersion) return;
+            slide.BeginAnimation(TranslateTransform.XProperty, null);
+            slide.X = 0;
+        };
+
+        var scaleAnim = new DoubleAnimation(startScale, 1, PageSlideDuration)
+        {
+            EasingFunction = PageSlideEase,
+            FillBehavior = FillBehavior.HoldEnd
+        };
+        scaleAnim.Completed += (_, _) =>
+        {
+            if (version != _pageTransitionVersion) return;
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleX = 1;
+            scale.ScaleY = 1;
+            System.Windows.Controls.Panel.SetZIndex(page, 0);
+        };
+
         page.BeginAnimation(UIElement.OpacityProperty, fadeAnim, HandoffBehavior.SnapshotAndReplace);
+        slide.BeginAnimation(TranslateTransform.XProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void AnimatePageExit(FrameworkElement page, int direction, int version)
+    {
+        var (scale, slide) = EnsurePageTransform(page);
+
+        double startOpacity = page.Opacity;
+        double startX = slide.X;
+        double startScale = scale.ScaleX;
+
+        page.BeginAnimation(UIElement.OpacityProperty, null);
+        slide.BeginAnimation(TranslateTransform.XProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+
+        // Exit is slightly shallower than entry so the two layers read as one
+        // motion rather than a collision.
+        double endX = direction >= 0 ? -PageSlideOffset * 0.6 : PageSlideOffset * 0.6;
+        double endScale = 1 - (1 - PageScaleFrom) * 0.6;
+
+        page.Opacity = startOpacity;
+        slide.X = startX;
+        scale.ScaleX = startScale;
+        scale.ScaleY = startScale;
+
+        var fadeAnim = new DoubleAnimation(startOpacity, 0, PageSlideDuration)
+        {
+            EasingFunction = PageFadeEase,
+            FillBehavior = FillBehavior.HoldEnd
+        };
+
+        var slideAnim = new DoubleAnimation(startX, endX, PageSlideDuration)
+        {
+            EasingFunction = PageSlideEase,
+            FillBehavior = FillBehavior.HoldEnd
+        };
+
+        var scaleAnim = new DoubleAnimation(startScale, endScale, PageSlideDuration)
+        {
+            EasingFunction = PageSlideEase,
+            FillBehavior = FillBehavior.HoldEnd
+        };
+
+        // The opacity animation is the gate: once it finishes (and the
+        // transition is still current) the page can be collapsed.
+        fadeAnim.Completed += (_, _) =>
+        {
+            if (version != _pageTransitionVersion) return;
+            if (ReferenceEquals(page, GetPageElement(_pageIndex))) return;
+
+            page.Visibility = Visibility.Collapsed;
+            ResetPageMotion(page);
+            if (ReferenceEquals(page, _exitingPage))
+                _exitingPage = null;
+        };
+
+        page.BeginAnimation(UIElement.OpacityProperty, fadeAnim, HandoffBehavior.SnapshotAndReplace);
+        slide.BeginAnimation(TranslateTransform.XProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
+    }
+
+    private void ResetPageOverlays(FrameworkElement? outgoing, FrameworkElement? incoming)
+    {
+        // If an even older page is still fading, retire it immediately.
+        if (_exitingPage != null &&
+            !ReferenceEquals(_exitingPage, outgoing) &&
+            !ReferenceEquals(_exitingPage, incoming))
+        {
+            _exitingPage.Visibility = Visibility.Collapsed;
+            ResetPageMotion(_exitingPage);
+        }
+    }
+
+    private static (ScaleTransform Scale, TranslateTransform Slide) EnsurePageTransform(
+        FrameworkElement page)
+    {
+        if (page.RenderTransform is TransformGroup group &&
+            group.Children.Count == 2 &&
+            group.Children[0] is ScaleTransform scale &&
+            group.Children[1] is TranslateTransform slide)
+        {
+            return (scale, slide);
+        }
+
+        scale = new ScaleTransform(1, 1);
+        slide = new TranslateTransform();
+        var motion = new TransformGroup();
+        motion.Children.Add(scale);
+        motion.Children.Add(slide);
+        page.RenderTransform = motion;
+        page.RenderTransformOrigin = new Point(0.5, 0.5);
+        return (scale, slide);
+    }
+
+    private static void ResetPageMotion(FrameworkElement? page)
+    {
+        if (page == null) return;
+
+        page.BeginAnimation(UIElement.OpacityProperty, null);
+        page.Opacity = 1;
+        System.Windows.Controls.Panel.SetZIndex(page, 0);
+
+        if (page.RenderTransform is TransformGroup group &&
+            group.Children.Count == 2 &&
+            group.Children[0] is ScaleTransform scale &&
+            group.Children[1] is TranslateTransform slide)
+        {
+            slide.BeginAnimation(TranslateTransform.XProperty, null);
+            slide.X = 0;
+            scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            scale.ScaleX = 1;
+            scale.ScaleY = 1;
+        }
     }
 
     private void OnGearClick(object sender, RoutedEventArgs e) => SettingsToggleRequested?.Invoke();
