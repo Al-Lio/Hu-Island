@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
@@ -43,11 +44,11 @@ public partial class HubView : UserControl
     private static readonly TimeSpan WheelSectionCooldown = TimeSpan.FromMilliseconds(140);
     private DateTime _lastWheelSectionChange = DateTime.MinValue;
 
-    // Incoming page settles over 200 ms; the outgoing page clears a touch
-    // sooner (160 ms) so the cross-fade reads as "dissolve while drifting"
-    // instead of two half-transparent pages stacking.
+    // Incoming page settles over 200 ms; the outgoing page gets a little more
+    // room (220 ms) so leaving reads as a soft dissolve-and-drift instead of a
+    // cut. The exit stays inside the requested 200-240 ms window.
     private static readonly TimeSpan PageEnterDuration = TimeSpan.FromMilliseconds(200);
-    private static readonly TimeSpan PageExitDuration = TimeSpan.FromMilliseconds(160);
+    private static readonly TimeSpan PageExitDuration = TimeSpan.FromMilliseconds(220);
     private static readonly IEasingFunction PageSlideEase = new QuinticEase { EasingMode = EasingMode.EaseOut };
     private static readonly IEasingFunction PageFadeEase = new CubicEase { EasingMode = EasingMode.EaseOut };
     // A deliberately thin shift: enough to show direction, small enough that the
@@ -55,9 +56,10 @@ public partial class HubView : UserControl
     private const double PageSlideOffset = 8;
     private const double PageScaleFrom = 0.99;
 
-    // The page currently sliding out. Kept alive until its exit animation ends
-    // so a fast wheel/click burst cross-fades instead of hard-cutting.
-    private FrameworkElement? _exitingPage;
+    // Pages still fading out, keyed by the transition version that owns their
+    // exit. A rapid click/wheel burst can leave more than one page mid-exit, so
+    // each resolves independently rather than being cut short.
+    private readonly Dictionary<FrameworkElement, int> _exitingPages = new();
     private int _pageTransitionVersion;
     private double _lastProgress;
     private bool _isSeeking;
@@ -779,17 +781,9 @@ public partial class HubView : UserControl
         if (_pageIndex != 1 && TodoComposer.Visibility == Visibility.Visible)
             CloseComposer();
 
-        // Collapse any older page that is still mid-exit; the immediate
-        // previous page is allowed to animate out below.
-        var staleExitingPage = _exitingPage;
-        if (staleExitingPage != null &&
-            !ReferenceEquals(staleExitingPage, previousPage) &&
-            !ReferenceEquals(staleExitingPage, GetPageElement(_pageIndex)))
-        {
-            staleExitingPage.Visibility = Visibility.Collapsed;
-            ResetPageMotion(staleExitingPage);
-        }
-
+        // Keep the immediate previous page and any page still fading out
+        // alive. Only pages that are truly idle get collapsed here, so a fast
+        // burst never hard-cuts a dissolve that is already in flight.
         var pages = new[] { MediaPage, TodoPage, ShelfPage, CalcPage, SoundPage };
         for (int i = 0; i < pages.Length; i++)
         {
@@ -799,9 +793,15 @@ public partial class HubView : UserControl
                 page.Visibility = Visibility.Visible;
                 page.IsHitTestVisible = true;
             }
-            else if (!ReferenceEquals(page, previousPage))
+            else if (ReferenceEquals(page, previousPage) || _exitingPages.ContainsKey(page))
+            {
+                page.Visibility = Visibility.Visible;
+                page.IsHitTestVisible = false;
+            }
+            else
             {
                 page.Visibility = Visibility.Collapsed;
+                ResetPageMotion(page);
             }
         }
 
@@ -846,8 +846,8 @@ public partial class HubView : UserControl
     /// Cross-fades/slides the outgoing page toward the exit direction while the
     /// incoming page eases in from the opposite side. Everything is driven by
     /// RenderTransform (translate + tiny scale) and Opacity, so no layout pass
-    /// is scheduled per frame. Exit animations are versioned so a rapid wheel
-    /// burst can interrupt them without leaving a ghost page behind.
+    /// is scheduled per frame. Each exit owns a transition version, so a rapid
+    /// wheel burst lets every fading page finish instead of cutting it short.
     /// </summary>
     private void AnimatePageTransition(
         FrameworkElement? outgoing,
@@ -857,29 +857,35 @@ public partial class HubView : UserControl
         if (incoming == null) return;
 
         int version = ++_pageTransitionVersion;
-        ResetPageOverlays(outgoing, incoming);
 
         if (!SystemParameters.ClientAreaAnimation)
         {
+            foreach (var stale in _exitingPages.Keys)
+            {
+                stale.Visibility = Visibility.Collapsed;
+                ResetPageMotion(stale);
+            }
+            _exitingPages.Clear();
+
             if (outgoing != null && !ReferenceEquals(outgoing, incoming))
             {
                 outgoing.Visibility = Visibility.Collapsed;
                 ResetPageMotion(outgoing);
             }
             ResetPageMotion(incoming);
-            _exitingPage = null;
             return;
         }
 
-        _exitingPage = outgoing != null && !ReferenceEquals(outgoing, incoming)
-            ? outgoing
-            : null;
+        // A page that comes back before its exit ends is now the incoming page;
+        // it must stop being treated as an exiting layer.
+        _exitingPages.Remove(incoming);
 
-        if (_exitingPage != null)
+        if (outgoing != null && !ReferenceEquals(outgoing, incoming))
         {
-            _exitingPage.IsHitTestVisible = false;
-            System.Windows.Controls.Panel.SetZIndex(_exitingPage, 0);
-            AnimatePageExit(_exitingPage, direction, version);
+            outgoing.IsHitTestVisible = false;
+            System.Windows.Controls.Panel.SetZIndex(outgoing, 0);
+            _exitingPages[outgoing] = version;
+            AnimatePageExit(outgoing, direction, version);
         }
 
         System.Windows.Controls.Panel.SetZIndex(incoming, 1);
@@ -978,10 +984,10 @@ public partial class HubView : UserControl
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
 
-        // Exit is slightly shallower than entry so the two layers read as one
-        // motion rather than a collision.
-        double endX = direction >= 0 ? -PageSlideOffset * 0.6 : PageSlideOffset * 0.6;
-        double endScale = 1 - (1 - PageScaleFrom) * 0.6;
+        // The outgoing page drifts the full offset in the opposite direction
+        // while fading, so the cross-fade reads as one continuous motion.
+        double endX = direction >= 0 ? -PageSlideOffset : PageSlideOffset;
+        double endScale = PageScaleFrom;
 
         page.Opacity = startOpacity;
         slide.X = startX;
@@ -1006,35 +1012,29 @@ public partial class HubView : UserControl
             FillBehavior = FillBehavior.HoldEnd
         };
 
-        // The opacity animation is the gate: once it finishes (and the
-        // transition is still current) the page can be collapsed.
+        // The opacity animation is the gate: once this page's own exit finishes
+        // (and no newer transition retargeted it) the page can be collapsed.
         fadeAnim.Completed += (_, _) =>
         {
-            if (version != _pageTransitionVersion) return;
+            if (!_exitingPages.TryGetValue(page, out int ownerVersion) ||
+                ownerVersion != version)
+            {
+                return;
+            }
+
+            _exitingPages.Remove(page);
+
+            // The user may have navigated back to this page while it faded.
             if (ReferenceEquals(page, GetPageElement(_pageIndex))) return;
 
             page.Visibility = Visibility.Collapsed;
             ResetPageMotion(page);
-            if (ReferenceEquals(page, _exitingPage))
-                _exitingPage = null;
         };
 
         page.BeginAnimation(UIElement.OpacityProperty, fadeAnim, HandoffBehavior.SnapshotAndReplace);
         slide.BeginAnimation(TranslateTransform.XProperty, slideAnim, HandoffBehavior.SnapshotAndReplace);
         scale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
         scale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleAnim, HandoffBehavior.SnapshotAndReplace);
-    }
-
-    private void ResetPageOverlays(FrameworkElement? outgoing, FrameworkElement? incoming)
-    {
-        // If an even older page is still fading, retire it immediately.
-        if (_exitingPage != null &&
-            !ReferenceEquals(_exitingPage, outgoing) &&
-            !ReferenceEquals(_exitingPage, incoming))
-        {
-            _exitingPage.Visibility = Visibility.Collapsed;
-            ResetPageMotion(_exitingPage);
-        }
     }
 
     private static (ScaleTransform Scale, TranslateTransform Slide) EnsurePageTransform(
