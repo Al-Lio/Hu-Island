@@ -2,8 +2,6 @@
 
 WinNotch is a Dynamic Island-inspired notch overlay for Windows. It brings media controls, calendar, battery, webcam, volume and brightness HUDs, file staging, and installable plugins into a compact surface that can live at the top or side of the screen.
 
-aiasndpinawoinawoawnawdn
-
 Built with `WPF`, `.NET 8`, and `C#`.
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%2F11-blue)
